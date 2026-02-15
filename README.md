@@ -1,58 +1,78 @@
-# Content Scraper for Tech/AI News
+# 🔍 Content Scraper
 
-Scrapes Reddit, X (Twitter), and Threads for trending tech/AI/emerging tech content.
+Reddit tech/AI scraper with viral scoring algorithm. Finds trending stories for content creation.
 
-## Setup
+## 🎯 What It Does
 
-1. **Add SSH key to GitHub:**
-   - Copy your public key: `cat ~/.ssh/id_ed25519.pub`
-   - Go to GitHub → Settings → SSH and GPG Keys → New SSH Key
-   - Paste and save
+- Scrapes 12 tech subreddits
+- Ranks content by viral potential
+- Generates daily digest
+- Stores in SQLite database
 
-2. **Install Python dependencies:**
-   ```bash
-   cd /Users/cortana/.openclaw/workspace/projects/content-scraper
-   pip3 install -r requirements.txt
-   ```
+## 🚀 Usage
 
-3. **Test the scraper:**
-   ```bash
-   python3 scraper.py
-   ```
+```bash
+# Run scraper
+python3 scraper.py
 
-## Features
+# View digest
+cat digests/$(date +%Y-%m-%d)_digest.md
 
-- **Reddit Scraper:** Monitors 12 tech/AI subreddits for hot content
-- **Database:** SQLite storage with duplicate detection
-- **Scoring Algorithm:** Ranks content by viral potential (engagement + recency + tech relevance)
-- **Daily Digest:** Auto-generates markdown digest of top stories
-
-## Architecture
-
-```
-┌─────────────┐     ┌──────────┐     ┌──────────────┐
-│   Reddit    │────▶│ Database │────▶│   Analyzer   │
-│  Scraper    │     │  (SQLite)│     │ (Viral Score)│
-└─────────────┘     └──────────┘     └──────────────┘
-                                            │
-                                            ▼
-                                    ┌──────────────┐
-                                    │Daily Digest  │
-                                    │(Markdown)    │
-                                    └──────────────┘
+# Query database
+sqlite3 content.db "SELECT * FROM content ORDER BY score DESC LIMIT 10;"
 ```
 
-## Next Steps
+## 📊 Subreddits Monitored
 
-- [ ] Add X (Twitter) API integration
-- [ ] Add Threads scraping (requires browser automation)
-- [ ] Create script generator for talking head videos
-- [ ] Set up cron job for auto-scraping
+- r/technology
+- r/artificial
+- r/MachineLearning
+- r/singularity
+- r/futurology
+- r/startups
+- r/webdev
+- r/programming
+- r/OpenAI
+- r/LocalLLaMA
+- r/AutoGPT
+- r/SaaS
 
-## Files
+## 🧮 Viral Scoring
 
-- `scraper.py` — Main scraper and analyzer
-- `requirements.txt` — Python dependencies
-- `content.db` — SQLite database (auto-created)
-- `digests/` — Daily digest markdown files
-- `scraper.log` — Runtime logs
+Posts ranked by:
+- Engagement (upvotes, comments)
+- Recency (hours old)
+- Tech relevance (AI/tech keywords)
+- Comment velocity
+
+## 📁 Output
+
+```
+content.db              # SQLite database
+digests/                # Daily markdown digests
+scraper.log             # Runtime logs
+```
+
+## 🛠️ Setup
+
+```bash
+pip3 install requests
+python3 scraper.py
+```
+
+## 🎯 Integration
+
+This feeds into:
+- **Daily Content Bot** — 7:30 AM X/Threads posts
+- **Mega Bot** — `/leads` command
+- Your content pipeline
+
+## ⏰ Automation
+
+Runs daily at **7:00 AM** via cron:
+```bash
+0 7 * * * cd /content-scraper && python3 scraper.py
+```
+
+---
+Find viral content automatically ⚡
